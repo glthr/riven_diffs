@@ -28,3 +28,7 @@ make navigator
 ```
 
 Go is installed automatically if missing. Open the image navigator in your browser.
+
+When prompted for the source path, you can drag and drop the folder (CD set) or
+the ISO file (DVD) directly onto the terminal window — the shell will fill in the
+path for you. This works on Windows, macOS, and Linux.
