@@ -40,6 +40,22 @@ body {
     text-align: center;
 }
 
+.app-author {
+    color: rgb(255, 255, 255);
+    font-size: 12px;
+    margin: 0 0 5px;
+    text-align: center;
+}
+
+.app-author a {
+    color: rgb(255, 255, 255);
+    text-decoration: underline;
+}
+
+.app-author a:hover {
+    color: rgb(200, 200, 200);
+}
+
 .app-version {
     color: rgb(102, 102, 102);
     font-size: 12px;

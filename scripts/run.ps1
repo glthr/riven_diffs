@@ -121,6 +121,7 @@ function Invoke-Diffs {
     Invoke-CheckDeps
     New-Item -ItemType Directory -Force -Path bin | Out-Null
     go build -o bin/extractall.exe ./cmd/extractall
+    go build -o bin/diffextractor.exe ./cmd/diffextractor
     & .\bin\extractall.exe --full
 }
 
@@ -145,8 +146,13 @@ function Invoke-Navigator {
     go build -o bin/navigator.exe ./cmd/navigator
 
     Write-Host "Starting navigator at http://localhost:8080 ..."
+    Write-Host "Press Ctrl+C to stop."
     Start-Process "http://localhost:8080"
-    & .\bin\navigator.exe
+    try {
+        & .\bin\navigator.exe
+    } finally {
+        Get-Process -Name "navigator" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    }
 }
 
 function Invoke-StopNavigator {

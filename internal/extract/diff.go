@@ -30,11 +30,13 @@ func runDiffExtractor(outputDir string) error {
 	}
 	binPath := filepath.Join("bin", "diffextractor"+binExt)
 
-	buildCmd := exec.Command("go", "build", "-o", binPath, "./cmd/diffextractor")
-	buildCmd.Stdout = os.Stdout
-	buildCmd.Stderr = os.Stderr
-	if err := buildCmd.Run(); err != nil {
-		return fmt.Errorf("failed to build diff extractor: %w", err)
+	if _, err := os.Stat(binPath); os.IsNotExist(err) {
+		buildCmd := exec.Command("go", "build", "-o", binPath, "./cmd/diffextractor")
+		buildCmd.Stdout = os.Stdout
+		buildCmd.Stderr = os.Stderr
+		if err := buildCmd.Run(); err != nil {
+			return fmt.Errorf("failed to build diff extractor: %w", err)
+		}
 	}
 
 	logger.S().Infof("Running diff extractor on %s", outputDir)

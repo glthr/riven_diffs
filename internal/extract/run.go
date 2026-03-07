@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 
 	"mhk_extractor/internal/logger"
 	"mhk_extractor/internal/processor"
@@ -83,7 +84,11 @@ func Run(options Options) error {
 				return fmt.Errorf("error generating diffs: %w", err)
 			}
 		}
-		fmt.Println("\nAll Riven files processed. To run the navigator, run \"make navigator\"")
+		if runtime.GOOS == "windows" {
+			fmt.Println("\nAll Riven files processed. To run the navigator, run \".\\scripts\\run.ps1 navigator\"")
+		} else {
+			fmt.Println("\nAll Riven files processed. To run the navigator, run \"make navigator\"")
+		}
 	}
 
 	logger.S().Info("All extractions complete.")
