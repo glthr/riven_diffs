@@ -15,7 +15,13 @@ var (
 )
 
 // Setup initializes a zap logger that writes to ./logs/<process>.log.
+// If a logger is already initialized (e.g. when called from within a pipeline),
+// it returns the existing logger with a no-op cleanup to avoid closing a shared file.
 func Setup(processName string) (*zap.SugaredLogger, func(), error) {
+	if sugar != nil {
+		return sugar, func() {}, nil
+	}
+
 	if processName == "" {
 		processName = "process"
 	}
