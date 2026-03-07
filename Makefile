@@ -177,5 +177,7 @@ check-deps:
 # Full diff pipeline
 .PHONY: diffs
 diffs: check-deps
-	@go run cmd/extractall/main.go --full
+	@mkdir -p bin
+	@go build -o bin/extractall ./cmd/extractall
+	@bin/extractall --full
 

@@ -119,7 +119,9 @@ Commands:
 
 function Invoke-Diffs {
     Invoke-CheckDeps
-    go run cmd/extractall/main.go --full
+    New-Item -ItemType Directory -Force -Path bin | Out-Null
+    go build -o bin/extractall.exe ./cmd/extractall
+    & .\bin\extractall.exe --full
 }
 
 function Invoke-Navigator {
