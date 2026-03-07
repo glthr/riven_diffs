@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Viewer</title>
+    <link rel="stylesheet" href="/static/styles.css?v={{.StylesVersion}}">
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1 class="app-title">Riven Diffs Viewer</h1>
+                <p class="app-version">Deployed: {{.DeployTime}}</p>
+            </div>
+            
+            <div class="user-info-section">
+                <div id="user-info">
+                    <h3>User: <span id="current-username">Loading...</span></h3>
+                </div>
+            </div>
+            
+            <div class="sidebar-controls">
+                <div class="mode-toggle">
+                    <div class="mode-toggle-label">View Mode:</div>
+                    <div class="toggle-container">
+                        <div class="toggle-label {{if eq .ViewMode "diffs"}}active{{end}}">Diffs</div>
+                        <div class="toggle-switch {{if eq .ViewMode "originals"}}active{{end}}" onclick="switchMode()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                        <div class="toggle-label {{if eq .ViewMode "originals"}}active{{end}}">Originals</div>
+                    </div>
+                </div>
+                
+                <div class="filename-input-section">
+                    <div class="filename-input-label">Go to Card:</div>
+                    <div class="filename-input-container">
+                        <input type="text" id="filename-input" class="filename-input" placeholder="Enter card filename..." onkeypress="handleFilenameInputKeypress(event)">
+                        <button class="filename-go-btn" onclick="goToFilename()" title="Go to card">🔍</button>
+                    </div>
+                </div>
+                
+                <div class="progress">
+                    <div class="progress-numbers">{{add .CurrentIndex 1}} / {{len .Images}}</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: {{div (mul .CurrentIndex 100) (len .Images)}}%"></div>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <div class="bookmarks-header">
+                <h2>Bookmarked Images</h2>
+            </div>
+            
+            <div id="bookmarks-list">
+                <div class="empty-state">Loading bookmarked images...</div>
+            </div>
+
+            <div class="annotated-images-header">
+                <h2>Annotated Images</h2>
+                </div>
+            
+            <div id="annotated-images-list">
+                <div class="empty-state">Loading annotated images...</div>
+            </div>
+
+        </div>
+
+        <div class="main-content">
+            <div class="annotation-toolbar">
+                <div class="toolbar-title">Annotation Tools:</div>
+                <div class="toolbar-buttons">
+                    <button class="tool-btn" id="tool-pointer" onclick="selectTool('pointer')" title="Click Annotations">👆</button>
+                    <button class="tool-btn active" id="tool-rectangle" onclick="selectTool('rectangle')" title="Rectangle">⬜</button>
+                    <button class="tool-btn" id="tool-arrow" onclick="selectTool('arrow')" title="Arrow">➡️</button>
+                    <button class="tool-btn" id="tool-clear" onclick="clearAnnotations()" title="Clear All">🗑️</button>
+                    <button class="tool-btn help-btn" id="help-btn" onclick="toggleHelpTooltip()" title="Show Help">❓</button>
+                </div>
+                <div class="bookmark-controls">
+                    <div class="bookmark-display" id="bookmark-display" style="display: none;">
+                        <span class="bookmark-reason-text" id="bookmark-reason-text"></span>
+                        <button class="tool-btn bookmark-star bookmarked" id="bookmark-star" onclick="showBookmarkInput()" title="Remove bookmark">⭐</button>
+                    </div>
+                    <div class="bookmark-input-container" id="bookmark-input-container">
+                        <button class="tool-btn bookmark-star" id="bookmark-star-unbookmarked" onclick="showBookmarkInput()" title="Bookmark this image">⭐</button>
+                        <input type="text" class="bookmark-reason-input" id="bookmark-reason" placeholder="Reason for bookmarking..." style="display: none;">
+                        <button class="tool-btn bookmark-save" id="bookmark-save" onclick="saveBookmark()" title="Save bookmark" style="display: none;">💾</button>
+                    </div>
+                </div>
+                <div id="help-tooltip" class="help-tooltip" style="display: none;">
+                    <div class="help-content">
+                        <h4>Annotation Tools Help</h4>
+                        <div class="help-item">
+                            <span class="help-icon">👆</span>
+                            <div class="help-text">
+                                <strong>Pointer Tool:</strong> Click on any annotation to view its details including description, user, and creation date.
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-icon">⬜</span>
+                            <div class="help-text">
+                                <strong>Rectangle Tool:</strong> Draw rectangles to highlight areas of interest. Each user has their own color (G=Blue, T=White).
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-icon">➡️</span>
+                            <div class="help-text">
+                                <strong>Arrow Tool:</strong> Draw arrows to point to specific features. Arrows are white with increased width for better visibility.
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-icon">🗑️</span>
+                            <div class="help-text">
+                                <strong>Clear All:</strong> Remove all annotations from the current image. This action cannot be undone.
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-icon">👤</span>
+                            <div class="help-text">
+                                <strong>User Colors:</strong> Each user's annotations are color-coded. User initials (G/T) appear on top of each annotation.
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-icon">⌨️</span>
+                            <div class="help-text">
+                                <strong>Keyboard Shortcuts:</strong><br>
+                                • Arrow keys: Normal navigation<br>
+                                • Ctrl + Arrow keys: Navigate annotated images<br>
+                                • Shift + Arrow keys: Skip 100 images
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="image-container">
+                {{if .CurrentImage}}
+                <!-- Left navigation table -->
+                <table class="nav-table nav-left-table">
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-beginning" onclick="goToBeginning()" {{if eq .CurrentIndex 0}}disabled{{end}} title="Go to beginning">
+                                ⏮
+                            </button>
+                            <div class="nav-label">beginning</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-normal" onclick="previousImage()" {{if eq .CurrentIndex 0}}disabled{{end}} title="Previous image">
+                                ‹
+                            </button>
+                            <div class="nav-label">previous</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-card" onclick="previousCard()" title="Previous card (first diff)">
+                                ‹‹
+                            </button>
+                            <div class="nav-label">previous card</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-annotated" onclick="previousAnnotatedImage()" title="Previous annotated image">
+                                ‹
+                            </button>
+                            <div class="nav-label">previous annotated</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-hundred" onclick="previousHundredImages()" {{if eq .CurrentIndex 0}}disabled{{end}} title="Go back 100 images">
+                                ‹
+                            </button>
+                            <div class="nav-label">-100</div>
+                        </td>
+                    </tr>
+                </table>
+                
+                <!-- Right navigation table -->
+                <table class="nav-table nav-right-table">
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-end" onclick="goToEnd()" {{if eq .CurrentIndex (sub (len .Images) 1)}}disabled{{end}} title="Go to end">
+                                ⏭
+                            </button>
+                            <div class="nav-label">end</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-normal" onclick="nextImage()" {{if eq .CurrentIndex (sub (len .Images) 1)}}disabled{{end}} title="Next image">
+                                ›
+                            </button>
+                            <div class="nav-label">next</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-card" onclick="nextCard()" title="Next card (first diff)">
+                                ››
+                            </button>
+                            <div class="nav-label">next card</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-annotated" onclick="nextAnnotatedImage()" title="Next annotated image">
+                                ›
+                            </button>
+                            <div class="nav-label">next annotated</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="nav-cell">
+                            <button class="navigation nav-hundred" onclick="nextHundredImages()" {{if eq .CurrentIndex (sub (len .Images) 1)}}disabled{{end}} title="Go forward 100 images">
+                                ›
+                            </button>
+                            <div class="nav-label">+100</div>
+                        </td>
+                    </tr>
+                </table>
+                
+                <div class="image-wrapper">
+                    {{if and .IsDiffImage (eq .ViewMode "diffs") .OriginalImages}}
+                    <!-- Display original images above diff -->
+                    <div class="original-images-container">
+                        <div class="original-images-row">
+                            {{range $index, $image := .OriginalImages}}
+                            <div class="original-image-wrapper">
+                                <img src="/image/{{$image}}" alt="{{$image}}" class="original-image" onclick="openBorderlessWindow('/image/{{$image}}')" title="Click to zoom">
+                            </div>
+                            {{if and (gt (len $.OriginalImages) 1) (eq $index 0)}}
+                            <div class="slideshow-trigger-wrapper">
+                                <button class="slideshow-trigger-btn" onclick="console.log('🔄 Button clicked'); openSlideshow();" title="Play dynamic comparison of original images">
+                                    <span class="slideshow-icon">🔄</span>
+                                </button>
+                            </div>
+                            {{end}}
+                            {{end}}
+                        </div>
+                    </div>
+                    {{end}}
+                    
+                    <!-- Main diff image -->
+                    <img src="/image/{{.CurrentImage}}" alt="{{.CurrentImage}}" class="main-image" id="main-image" draggable="false">
+                </div>
+                
+                {{else}}
+                <div class="empty-state">No images found</div>
+                {{end}}
+            </div>
+
+            <div class="controls">
+                <div class="filename">{{.CurrentImage}}</div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Annotation Comments Modal -->
+    <div id="annotation-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close" onclick="closeAnnotationModal()">&times;</span>
+            <h3>Comments</h3>
+            
+            <!-- Comments Section -->
+            <div class="comments-section">
+                <div id="comments-list" class="comments-list">
+                    <!-- Comments will be loaded here -->
+                </div>
+                <div class="add-comment">
+                    <textarea id="new-comment" placeholder="Add a comment..." rows="3"></textarea>
+                    <div class="file-upload-section">
+                        <input type="file" id="comment-image" accept="image/*" style="display: none;">
+                        <button type="button" onclick="document.getElementById('comment-image').click()" class="file-upload-btn">
+                            📷 Attach Image
+                        </button>
+                        <span id="selected-file-name" class="selected-file-name"></span>
+                    </div>
+                    <button onclick="addComment()" class="add-comment-btn">Add Comment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Custom magnifier functionality will be in script.js -->
+    <script src="/static/script.js?v={{.ScriptVersion}}"></script>
+    <script src="/static/slideshow.js?v={{.ScriptVersion}}"></script>
+    <script>
+        // Initialize page with template data
+        currentIndex = {{.CurrentIndex}};
+        totalImages = {{len .Images}};
+        currentImage = '{{.CurrentImage}}';
+        viewMode = '{{.ViewMode}}';
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            initializePage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1246 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: rgb(26, 26, 26);
+    color: rgb(255, 255, 255);
+    overflow: hidden;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+.sidebar {
+    width: 300px;
+    background: rgb(42, 42, 42);
+    border-right: 1px solid rgb(68, 68, 68);
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-header {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgb(68, 68, 68);
+}
+
+.app-title {
+    color: rgb(255, 255, 255);
+    font-size: 20px;
+    font-weight: bold;
+    margin: 0 0 5px;
+    text-align: center;
+}
+
+.app-version {
+    color: rgb(102, 102, 102);
+    font-size: 12px;
+    margin: 0 0 15px;
+    text-align: center;
+}
+
+.app-subtitle {
+    color: rgb(136, 136, 136);
+    font-size: 12px;
+    margin: 0;
+    text-align: center;
+    font-style: italic;
+}
+
+.user-info-section {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+}
+
+.user-info-section h3 {
+    color: rgb(255, 255, 255);
+    margin: 0;
+    font-size: 14px;
+}
+
+.bookmarks-header {
+    margin-bottom: 15px;
+    margin-top: 5px;
+}
+
+.bookmarks-header h2 {
+    margin-bottom: 15px;
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+}
+
+.annotated-images-header {
+    margin-bottom: 15px;
+    margin-top: 20px;
+}
+
+.annotated-images-header h2 {
+    margin-bottom: 15px;
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+}
+
+.sidebar-controls {
+    margin-bottom: 20px;
+}
+
+.bookmark-item {
+    background: rgb(58, 58, 58);
+    border: 1px solid rgb(85, 85, 85);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.bookmark-item:hover {
+    background: rgb(74, 74, 74);
+    border-color: rgb(102, 102, 102);
+}
+
+.bookmark-filename {
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: rgb(255, 255, 255);
+    font-size: 11px;
+}
+
+.bookmark-reason {
+    font-size: 12px;
+    color: rgb(204, 204, 204);
+    margin-bottom: 5px;
+}
+
+.bookmark-date {
+    font-size: 10px;
+    color: rgb(136, 136, 136);
+}
+
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: rgb(26, 26, 26);
+    transition: background-color 0.3s ease;
+}
+
+.main-content.bookmarked {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.08));
+}
+
+.annotation-toolbar {
+    background: rgb(42, 42, 42);
+    border-bottom: 1px solid rgb(68, 68, 68);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    position: relative;
+    flex-wrap: wrap;
+}
+
+.toolbar-title {
+    color: rgb(255, 255, 255);
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.toolbar-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.tool-btn {
+    background: rgb(58, 58, 58);
+    border: 1px solid rgb(85, 85, 85);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: rgb(255, 255, 255);
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+    min-width: 40px;
+}
+
+.tool-btn:hover {
+    background: rgb(74, 74, 74);
+    border-color: rgb(102, 102, 102);
+}
+
+.tool-btn.active {
+    background: rgb(0, 122, 204);
+    border-color: rgb(0, 153, 255);
+}
+
+.tool-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.image-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 20px;
+}
+
+.image-wrapper {
+    max-width: 100%;
+    max-height: 100%;
+    position: relative;
+}
+
+.main-image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    box-shadow: rgba(0, 0, 0, 0.5) 0px 4px 20px;
+}
+
+/* Navigation tables */
+.nav-table {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border-collapse: separate;
+    border-spacing: 0 20px; /* 20px vertical spacing between rows */
+    z-index: 10;
+}
+
+.nav-left-table {
+    left: 20px;
+}
+
+.nav-right-table {
+    right: 20px;
+}
+
+/* Navigation cells */
+.nav-cell {
+    text-align: center !important;
+    vertical-align: middle;
+    padding: 10px;
+    display: table-cell;
+    width: auto;
+}
+
+/* Navigation buttons base styles */
+.navigation {
+    border: none;
+    color: white;
+    font-size: 24px;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+    margin-bottom: 5px;
+    position: relative;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.navigation:hover {
+    transform: scale(1.1);
+}
+
+.navigation:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.navigation:disabled:hover {
+    transform: none;
+}
+
+/* Navigation button colors */
+.nav-normal {
+    background: rgba(0, 0, 0, 0.7) !important;
+}
+
+.nav-normal:hover {
+    background: rgba(0, 0, 0, 0.9) !important;
+}
+
+.nav-annotated {
+    background: rgba(0, 120, 204, 0.7) !important; /* Blue for annotated navigation */
+}
+
+.nav-annotated:hover {
+    background: rgba(0, 120, 204, 0.9) !important;
+}
+
+.nav-hundred {
+    background: rgba(220, 120, 0, 0.7) !important; /* Orange for +100/-100 navigation */
+}
+
+.nav-hundred:hover {
+    background: rgba(220, 120, 0, 0.9) !important;
+}
+
+.nav-beginning, .nav-end {
+    background: rgba(0, 150, 0, 0.7) !important; /* Green for beginning/end navigation */
+}
+
+.nav-beginning:hover, .nav-end:hover {
+    background: rgba(0, 150, 0, 0.9) !important;
+}
+
+.nav-card {
+    background: rgba(150, 0, 150, 0.7) !important; /* Purple for card navigation */
+}
+
+.nav-card:hover {
+    background: rgba(150, 0, 150, 0.9) !important;
+}
+
+/* Navigation labels */
+.nav-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.8);
+    text-align: center !important;
+    font-weight: 500;
+    margin-bottom: 10px;
+    white-space: nowrap;
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.controls {
+    padding: 20px;
+    background: rgb(42, 42, 42);
+    border-top: 1px solid rgb(68, 68, 68);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.filename {
+    font-size: 14px;
+    color: rgb(204, 204, 204);
+    word-break: break-all;
+    margin-bottom: 10px;
+}
+
+.bookmark-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.bookmark-star {
+    filter: grayscale(100%);
+}
+
+.bookmark-star:hover {
+    filter: grayscale(0%);
+}
+
+.bookmark-star.bookmarked {
+    filter: grayscale(0%);
+    color: #ffd700;
+}
+
+.bookmark-input {
+    background: rgb(58, 58, 58);
+    border: 1px solid rgb(85, 85, 85);
+    color: rgb(255, 255, 255);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    width: 200px;
+}
+
+.bookmark-input::placeholder {
+    color: rgb(136, 136, 136);
+}
+
+.btn {
+    background: rgb(0, 122, 204);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.2s;
+}
+
+.btn:hover {
+    background: rgb(0, 90, 158);
+}
+
+.btn.bookmarked {
+    background: rgb(255, 107, 107);
+}
+
+.btn.bookmarked:hover {
+    background: rgb(255, 82, 82);
+}
+
+.progress {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.progress-numbers {
+    font-size: 12px;
+    color: rgb(136, 136, 136);
+    white-space: nowrap;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 8px;
+    background: rgb(58, 58, 58);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgb(85, 85, 85);
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, rgb(0, 122, 204), rgb(0, 170, 255));
+    border-radius: 3px;
+    transition: width 0.3s;
+    position: relative;
+}
+
+.progress-bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: 2s ease 0s infinite normal none running shimmer;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.bookmark-reason-display {
+    background: rgb(58, 58, 58);
+    border: 1px solid rgb(85, 85, 85);
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: rgb(204, 204, 204);
+}
+
+.empty-state {
+    text-align: center;
+    color: rgb(136, 136, 136);
+    font-size: 16px;
+}
+
+.bookmark-reason-label {
+    font-size: 12px;
+    color: rgb(204, 204, 204);
+    margin-bottom: 5px;
+}
+
+.mode-toggle {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.mode-toggle-label {
+    font-size: 12px;
+    color: rgb(204, 204, 204);
+    margin-bottom: 5px;
+}
+
+.toggle-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.toggle-label {
+    font-size: 11px;
+    color: rgb(136, 136, 136);
+    min-width: 50px;
+}
+
+.toggle-label.active {
+    color: rgb(0, 122, 204);
+    font-weight: bold;
+}
+
+.toggle-switch {
+    position: relative;
+    width: 50px;
+    height: 24px;
+    background: rgb(58, 58, 58);
+    border-radius: 12px;
+    border: 1px solid rgb(85, 85, 85);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.toggle-switch.active {
+    background: rgb(0, 122, 204);
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    background: rgb(255, 255, 255);
+    border-radius: 50%;
+    transition: 0.3s;
+}
+
+.toggle-switch.active .toggle-slider {
+    transform: translateX(26px);
+}
+
+.annotation-controls {
+    background: rgb(42, 42, 42);
+    border-top: 1px solid rgb(68, 68, 68);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.annotation-tools {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.annotation-tool {
+    background: rgb(58, 58, 58);
+    border: 1px solid rgb(85, 85, 85);
+    color: rgb(255, 255, 255);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: 0.2s;
+}
+
+.annotation-tool:hover {
+    background: rgb(74, 74, 74);
+}
+
+.annotation-tool.active {
+    background: rgb(0, 122, 204);
+    border-color: rgb(0, 122, 204);
+}
+
+.a9s-annotationlayer {
+    z-index: 10;
+}
+
+.a9s-annotation .a9s-inner {
+    stroke: rgb(0, 122, 204);
+    stroke-width: 2;
+    fill: rgba(0, 122, 204, 0.1);
+}
+
+.a9s-annotation:hover .a9s-inner {
+    stroke: rgb(0, 170, 255);
+    stroke-width: 3;
+}
+
+.a9s-annotation.selected .a9s-inner {
+    stroke: rgb(255, 107, 107);
+    stroke-width: 3;
+}
+
+.a9s-popup {
+    background: rgb(42, 42, 42);
+    border: 1px solid rgb(85, 85, 85);
+    border-radius: 4px;
+    color: rgb(255, 255, 255);
+    font-size: 12px;
+}
+
+.a9s-popup .a9s-popup-content {
+    padding: 8px;
+}
+
+.a9s-popup .a9s-popup-actions {
+    border-top: 1px solid rgb(85, 85, 85);
+    padding: 4px 8px;
+}
+
+.a9s-popup button {
+    background: rgb(0, 122, 204);
+    border: none;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 11px;
+    margin-right: 4px;
+}
+
+.a9s-popup button:hover {
+    background: rgb(0, 90, 158);
+}
+
+.a9s-popup button.a9s-popup-delete {
+    background: rgb(255, 107, 107);
+}
+
+.a9s-popup button.a9s-popup-delete:hover {
+    background: rgb(255, 82, 82);
+}
+
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background-color: rgb(42, 42, 42);
+    border: 1px solid rgb(68, 68, 68);
+    border-radius: 8px;
+    padding: 20px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+}
+
+.modal-content h3 {
+    color: rgb(255, 255, 255);
+    margin: 0 0 15px;
+    font-size: 18px;
+}
+
+.close {
+    color: rgb(170, 170, 170);
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    position: absolute;
+    right: 15px;
+    top: 10px;
+    cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+    color: rgb(255, 255, 255);
+    text-decoration: none;
+}
+
+#annotation-details p {
+    margin: 10px 0;
+    color: rgb(204, 204, 204);
+}
+
+#annotation-details strong {
+    color: rgb(255, 255, 255);
+}
+
+.comments-section {
+    margin-top: 20px;
+    border-top: 1px solid rgb(68, 68, 68);
+    padding-top: 15px;
+}
+
+.comments-section h4 {
+    color: rgb(255, 255, 255);
+    margin: 0 0 15px;
+    font-size: 16px;
+}
+
+.comments-list {
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 15px;
+}
+
+.comment-item {
+    background: rgb(51, 51, 51);
+    border: 1px solid rgb(85, 85, 85);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.comment-user {
+    color: rgb(0, 122, 204);
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.comment-date {
+    color: rgb(136, 136, 136);
+    font-size: 11px;
+}
+
+.comment-text {
+    color: rgb(204, 204, 204);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.add-comment {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#new-comment {
+    background: rgb(51, 51, 51);
+    border: 1px solid rgb(85, 85, 85);
+    border-radius: 4px;
+    color: rgb(255, 255, 255);
+    padding: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 60px;
+}
+
+#new-comment:focus {
+    outline: none;
+    border-color: rgb(0, 122, 204);
+}
+
+.add-comment-btn {
+    background: rgb(0, 122, 204);
+    border: none;
+    border-radius: 4px;
+    color: rgb(255, 255, 255);
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    align-self: flex-start;
+}
+
+.add-comment-btn:hover {
+    background: rgb(0, 90, 158);
+}
+
+.file-upload-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+
+.file-upload-btn {
+    background: rgb(74, 74, 74);
+    border: 1px solid rgb(102, 102, 102);
+    border-radius: 4px;
+    color: rgb(255, 255, 255);
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.file-upload-btn:hover {
+    background: rgb(90, 90, 90);
+}
+
+.selected-file-name {
+    color: rgb(136, 136, 136);
+    font-size: 12px;
+    font-style: italic;
+}
+
+.comment-image {
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: 4px;
+    margin-top: 8px;
+    border: 1px solid rgb(68, 68, 68);
+    cursor: pointer;
+}
+
+.comment-image:hover {
+    opacity: 0.8;
+}
+
+.help-btn {
+    background: rgb(74, 74, 74) !important;
+    border: 1px solid rgb(102, 102, 102) !important;
+}
+
+.help-btn:hover {
+    background: rgb(90, 90, 90) !important;
+}
+
+.bookmark-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.bookmark-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bookmark-reason-text {
+    color: rgb(255, 215, 0);
+    font-size: 12px;
+    font-weight: 500;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: rgba(255, 215, 0, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.bookmark-input-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bookmark-reason-input {
+    background: rgb(58, 58, 58);
+    border: 1px solid rgb(85, 85, 85);
+    color: rgb(255, 255, 255);
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    width: 180px;
+    transition: border-color 0.2s;
+    height: 32px;
+}
+
+.bookmark-reason-input:focus {
+    outline: none;
+    border-color: rgb(0, 122, 204);
+}
+
+.bookmark-reason-input::placeholder {
+    color: rgb(136, 136, 136);
+}
+
+/* Filename input section */
+.filename-input-section {
+    margin-bottom: 15px;
+}
+
+.filename-input-label {
+    color: rgb(255, 255, 255);
+    font-size: 14px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.filename-input-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filename-input {
+    flex: 1;
+    background: rgb(58, 58, 58);
+    border: 1px solid rgb(85, 85, 85);
+    color: rgb(255, 255, 255);
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: inherit;
+}
+
+.filename-input:focus {
+    outline: none;
+    border-color: rgb(0, 122, 204);
+}
+
+.filename-input::placeholder {
+    color: rgb(136, 136, 136);
+}
+
+.filename-go-btn {
+    background: rgb(0, 122, 204);
+    border: none;
+    color: rgb(255, 255, 255);
+    padding: 8px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+    min-width: 40px;
+}
+
+.filename-go-btn:hover {
+    background: rgb(0, 100, 180);
+}
+
+.bookmark-save {
+    background: rgb(0, 122, 204);
+    border-color: rgb(0, 153, 255);
+}
+
+.bookmark-save:hover {
+    background: rgb(0, 90, 158);
+}
+
+.help-tooltip {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1000;
+    margin-top: 5px;
+    max-width: 400px;
+    min-width: 300px;
+}
+
+.help-content {
+    background: rgb(42, 42, 42);
+    border: 1px solid rgb(68, 68, 68);
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: rgba(0, 0, 0, 0.5) 0px 4px 12px;
+}
+
+.help-content h4 {
+    color: rgb(255, 255, 255);
+    margin: 0 0 15px;
+    font-size: 16px;
+    text-align: center;
+    border-bottom: 1px solid rgb(68, 68, 68);
+    padding-bottom: 10px;
+}
+
+.help-item {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    gap: 10px;
+}
+
+.help-item:last-child {
+    margin-bottom: 0;
+}
+
+.help-icon {
+    font-size: 18px;
+    min-width: 24px;
+    text-align: center;
+    margin-top: 2px;
+}
+
+.help-text {
+    color: rgb(204, 204, 204);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.help-text strong {
+    color: rgb(255, 255, 255);
+}
+
+.annotation-description {
+    background: rgb(42, 42, 42);
+    border-left: 3px solid rgb(0, 122, 204);
+    margin-bottom: 15px;
+}
+
+.annotation-description .comment-header {
+    background: rgb(26, 26, 26);
+}
+
+.annotation-type {
+    background: rgb(0, 122, 204);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    margin-left: 10px;
+}
+
+/* Original images display styles */
+.original-images-container {
+    margin-bottom: 15px;
+    padding: 10px;
+}
+
+.slideshow-trigger-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 20vh;
+    margin: 0 5px;
+}
+
+.slideshow-trigger-btn {
+    background: rgb(0, 122, 204);
+    border: 1px solid rgb(0, 153, 255);
+    border-radius: 6px;
+    color: white;
+    padding: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    width: 50px;
+    height: 100%;
+    min-height: 60px;
+}
+
+.slideshow-trigger-btn:hover {
+    background: rgb(0, 90, 158);
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(0, 122, 204, 0.3);
+}
+
+.slideshow-icon {
+    font-size: 14px;
+}
+
+.slideshow-text {
+    font-weight: 500;
+}
+
+.original-images-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.original-image-wrapper {
+    flex: 0 1 auto;
+    text-align: center;
+}
+
+.original-image {
+    max-width: 25vw;
+    max-height: 20vh;
+    width: auto;
+    height: auto;
+    border: 2px solid rgb(68, 68, 68);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    object-fit: contain;
+}
+
+.original-image:hover {
+    border-color: rgb(0, 122, 255);
+    transform: scale(1.02);
+    box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+}
+
+/* Slideshow modal styles */
+.slideshow-modal {
+    z-index: 2000;
+}
+
+.slideshow-modal-content {
+    background-color: rgb(26, 26, 26);
+    border: 2px solid rgb(0, 122, 204);
+    border-radius: 12px;
+    padding: 0;
+    max-width: 90vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+    position: relative;
+    box-shadow: 0 8px 32px rgba(0, 122, 204, 0.3);
+}
+
+.slideshow-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    padding-bottom: 0;
+}
+
+.slideshow-image {
+    max-width: 80vw;
+    max-height: 70vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.slideshow-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 15px 0 10px;
+    border-top: 1px solid rgb(68, 68, 68);
+    margin-top: 15px;
+}
+
+.slideshow-counter {
+    color: rgb(0, 122, 204);
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.slideshow-filename {
+    color: rgb(204, 204, 204);
+    font-size: 12px;
+    max-width: 60%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.slideshow-controls {
+    background: rgb(42, 42, 42);
+    border-top: 1px solid rgb(68, 68, 68);
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: 0 0 12px 12px;
+    flex-wrap: wrap;
+}
+
+.slideshow-control-btn {
+    background: rgb(58, 58, 58);
+    border: 1px solid rgb(85, 85, 85);
+    border-radius: 6px;
+    color: white;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    min-width: 80px;
+    justify-content: center;
+}
+
+.slideshow-control-btn:hover {
+    background: rgb(74, 74, 74);
+    border-color: rgb(102, 102, 102);
+    transform: translateY(-1px);
+}
+
+.slideshow-control-btn:active {
+    transform: translateY(0);
+}
+
+
+.frequency-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    background: rgb(51, 51, 51);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgb(68, 68, 68);
+}
+
+.frequency-controls label {
+    color: rgb(204, 204, 204);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#frequency-slider {
+    width: 100px;
+    height: 4px;
+    background: rgb(68, 68, 68);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+}
+
+#frequency-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    background: rgb(0, 122, 204);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#frequency-slider::-webkit-slider-thumb:hover {
+    background: rgb(0, 153, 255);
+    transform: scale(1.1);
+}
+
+#frequency-slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: rgb(0, 122, 204);
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#frequency-slider::-moz-range-thumb:hover {
+    background: rgb(0, 153, 255);
+    transform: scale(1.1);
+}
+
+#frequency-display {
+    color: rgb(0, 122, 204);
+    font-size: 12px;
+    font-weight: bold;
+    min-width: 40px;
+    text-align: center;
+}
