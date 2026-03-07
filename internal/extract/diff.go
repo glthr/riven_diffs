@@ -5,6 +5,8 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"runtime"
 	"sync"
 	"time"
 
@@ -18,10 +20,27 @@ func runDiffExtractor(outputDir string) error {
 		return fmt.Errorf("go executable not found in PATH")
 	}
 
+	if err := os.MkdirAll("bin", 0755); err != nil {
+		return fmt.Errorf("failed to create bin directory: %w", err)
+	}
+
+	binExt := ""
+	if runtime.GOOS == "windows" {
+		binExt = ".exe"
+	}
+	binPath := filepath.Join("bin", "diffextractor"+binExt)
+
+	buildCmd := exec.Command("go", "build", "-o", binPath, "./cmd/diffextractor")
+	buildCmd.Stdout = os.Stdout
+	buildCmd.Stderr = os.Stderr
+	if err := buildCmd.Run(); err != nil {
+		return fmt.Errorf("failed to build diff extractor: %w", err)
+	}
+
 	logger.S().Infof("Running diff extractor on %s", outputDir)
 	stopSpinner := startLoadingSpinner(os.Stderr, "Generating diffs...")
 	defer stopSpinner()
-	cmd := exec.Command("go", "run", "./cmd/diffextractor", outputDir)
+	cmd := exec.Command(binPath, outputDir)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 	return cmd.Run()

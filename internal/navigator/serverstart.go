@@ -48,7 +48,8 @@ func startServer(viewer *ImageViewer, diffDir, originalDir string) {
 
 		fmt.Printf("Server running on http://localhost:%s\n", currentPort)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			if strings.Contains(err.Error(), "address already in use") {
+			if strings.Contains(err.Error(), "address already in use") ||
+				strings.Contains(err.Error(), "Only one usage") {
 				fmt.Printf("Port %s is in use, trying next port...\n", currentPort)
 				continue
 			}
