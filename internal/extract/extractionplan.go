@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
-	"sort"
 
 	"mhk_extractor/internal/logger"
 	"mhk_extractor/internal/processor"
@@ -13,24 +11,11 @@ import (
 )
 
 func runExtractionPlan(ctx context.Context, cancel func(), proc *processor.Processor, outputDir string, doConvert bool, sourcePath string) error {
-	dataDir, cleanup, err := resolveDataDir(sourcePath)
+	matches, cleanup, err := resolveMHKFiles(sourcePath)
 	if err != nil {
 		return err
 	}
-	if cleanup != nil {
-		defer cleanup()
-	}
 
-	matches, err := filepath.Glob(filepath.Join(dataDir, "*.MHK"))
-	if err != nil {
-		return fmt.Errorf("error scanning data directory: %w", err)
-	}
-	if len(matches) == 0 {
-		return fmt.Errorf("no .MHK files found in %s", dataDir)
-	}
-	sort.Strings(matches)
-
-	logger.S().Infof("Using data directory: %s", dataDir)
 	logger.S().Infof("Found %d .MHK archives", len(matches))
 
 	if err := os.MkdirAll(outputDir, 0755); err != nil {

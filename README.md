@@ -8,7 +8,7 @@ Context: [https://glthr.com/riven-diffs](https://glthr.com/riven-diffs)
 
 ## Prerequisites
 
-- Riven DVD or ISO (mounted so the `Data` folder is accessible)
+- Riven DVD ISO **or** a directory containing the Riven CD ISOs (e.g. `Riven1.iso` … `Riven5.iso`)
 - [Go](https://go.dev/doc/install)
 - GNU Make (to run Makefile targets like `make diffs` and `make navigator`)
 

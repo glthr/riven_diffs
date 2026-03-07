@@ -147,7 +147,7 @@ func runFullPipeline() error {
 
 func promptForISOPath() (string, error) {
 	reader := bufio.NewReader(os.Stdin)
-	fmt.Print("Enter path to Riven DVD or ISO file: ")
+	fmt.Print("Enter path to Riven DVD ISO, or directory containing Riven CD ISO files: ")
 	path, err := reader.ReadString('\n')
 	if err != nil {
 		return "", fmt.Errorf("failed to read input: %w", err)
@@ -158,22 +158,33 @@ func promptForISOPath() (string, error) {
 		return "", fmt.Errorf("path cannot be empty")
 	}
 
-	// Check if path exists
 	info, err := os.Stat(path)
 	if err != nil {
 		return "", fmt.Errorf("path not found: %s", path)
 	}
 
-	// If it's a directory, look for Data subdirectory
 	if info.IsDir() {
+		// Accept a mounted DVD directory (has Data/ with MHK files), or a
+		// directory of ISO files (multi-CD or single DVD ISO).
 		dataDir := filepath.Join(path, "Data")
 		if _, err := os.Stat(dataDir); err == nil {
 			return path, nil
 		}
-		return "", fmt.Errorf("invalid Riven directory: missing Data folder")
+		entries, _ := os.ReadDir(path)
+		for _, e := range entries {
+			if !e.IsDir() && strings.EqualFold(filepath.Ext(e.Name()), ".iso") {
+				return path, nil
+			}
+		}
+		return "", fmt.Errorf("invalid path: expected a mounted DVD directory (with Data/ folder) or a directory containing .iso files")
 	}
 
-	return path, nil
+	// Single ISO file
+	if strings.EqualFold(filepath.Ext(path), ".iso") {
+		return path, nil
+	}
+
+	return "", fmt.Errorf("unsupported path: expected a directory or an .iso file")
 }
 
 func hasContent(dir string) bool {

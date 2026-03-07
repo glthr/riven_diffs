@@ -45,6 +45,7 @@ all: test
 help:
 	@echo "=== Riven Extractor Makefile Help ==="
 	@echo "Available targets:"
+	@echo "  check-deps  - Check required tools are installed (auto-installs if missing)"
 	@echo "  test        - Run full tests (may take 30+ minutes)"
 	@echo "  clean       - Clean build artifacts and test files"
 	@echo "  diffs       - Generate diffs (extracts assets/cards/HTML if needed)"
@@ -116,7 +117,7 @@ endif
 # Navigator Commands
 # Run navigator locally
 .PHONY: navigator
-navigator:
+navigator: check-deps
 	@set -e; \
 	if [ ! -d "output" ]; then \
 		echo "Error: ./output is missing. Run 'make diffs' first."; \
@@ -168,8 +169,13 @@ cyclo:
 	@echo "Analyzing cyclomatic complexity (top 25)..."
 	@go run github.com/fzipp/gocyclo/cmd/gocyclo@latest -top 25 .
 
+# Dependency check
+.PHONY: check-deps
+check-deps:
+	@bash scripts/check-deps.sh
+
 # Full diff pipeline
 .PHONY: diffs
-diffs:
+diffs: check-deps
 	@go run cmd/extractall/main.go --full
 
