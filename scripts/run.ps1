@@ -1,6 +1,6 @@
 # run.ps1 – Windows-native entry point for Riven Diffs Explorer
 #
-# Usage:  .\run.ps1 [command]
+# Usage:  .\scripts\run.ps1 [command]
 #
 # Commands:
 #   check-deps      Check required tools and install them if missing
@@ -68,14 +68,14 @@ function Install-Go {
         # Go was installed but current session PATH not updated yet
         Write-Host ""
         Write-Host "  Go was installed but is not yet visible in this session."
-        Write-Host "  Please open a new terminal and re-run: .\run.ps1 $Command"
+        Write-Host "  Please open a new terminal and re-run: .\scripts\run.ps1 $Command"
         exit 1
     }
 
     Write-Host ""
     Write-Host "  Automatic installation failed."
     Write-Host "  Please install Go >= $REQUIRED_GO from: https://go.dev/dl/"
-    Write-Host "  Then open a new terminal and re-run: .\run.ps1 $Command"
+    Write-Host "  Then open a new terminal and re-run: .\scripts\run.ps1 $Command"
     exit 1
 }
 
@@ -104,7 +104,7 @@ function Invoke-Help {
 
 Riven Diffs Explorer - Windows launcher
 
-Usage:  .\run.ps1 <command>
+Usage:  .\scripts\run.ps1 <command>
 
 Commands:
   check-deps      Check required tools and install them if missing
@@ -128,15 +128,15 @@ function Invoke-Navigator {
     Invoke-CheckDeps
 
     if (-not (Test-Path "output")) {
-        Write-Error "output/ is missing. Run '.\run.ps1 diffs' first."
+        Write-Error "output/ is missing. Run '.\scripts\run.ps1 diffs' first."
         exit 1
     }
     if (-not (Get-ChildItem -Path "output/html" -Filter "*.html" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)) {
-        Write-Error "output/html has no HTML files. Run '.\run.ps1 diffs' first."
+        Write-Error "output/html has no HTML files. Run '.\scripts\run.ps1 diffs' first."
         exit 1
     }
     if (-not (Get-ChildItem -Path "output/images" -Filter "*.png" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)) {
-        Write-Error "output/images has no PNG files. Run '.\run.ps1 diffs' first."
+        Write-Error "output/images has no PNG files. Run '.\scripts\run.ps1 diffs' first."
         exit 1
     }
 

@@ -16,8 +16,8 @@ Context: [https://glthr.com/riven-diffs](https://glthr.com/riven-diffs)
 ### Windows (PowerShell — no additional tools required)
 
 ```powershell
-.\run.ps1 diffs
-.\run.ps1 navigator
+.\scripts\run.ps1 diffs
+.\scripts\run.ps1 navigator
 ```
 
 ### Linux / macOS (GNU Make)

@@ -3,6 +3,8 @@
 #
 # Checks that required tools are present and meet minimum version requirements.
 # Missing tools are installed automatically where possible.
+#
+# Supports Linux and macOS. Windows users should use scripts/run.ps1 instead.
 
 set -euo pipefail
 
@@ -16,10 +18,9 @@ step()    { printf '\n==> %s\n'  "$*"; }
 
 detect_os() {
     case "$(uname -s 2>/dev/null)" in
-        Linux*)           echo "linux"   ;;
-        Darwin*)          echo "macos"   ;;
-        MINGW*|MSYS*|CYGWIN*) echo "windows" ;;
-        *)                echo "unknown" ;;
+        Linux*)  echo "linux" ;;
+        Darwin*) echo "macos" ;;
+        *)       echo "unknown" ;;
     esac
 }
 
@@ -40,7 +41,7 @@ version_ge() {
 
 # Augment PATH with common Go install locations so we can find it even if the
 # user hasn't reopened their shell since installing.
-export PATH="$PATH:/usr/local/go/bin:/c/Program Files/Go/bin:/c/usr/local/go/bin"
+export PATH="$PATH:/usr/local/go/bin"
 
 go_installed() {
     local ver
@@ -53,24 +54,6 @@ install_go() {
     missing "Go >= $REQUIRED_GO not found. Attempting automatic installation..."
 
     case "$OS" in
-
-        windows)
-            # winget (Windows 10 1709+ / Windows 11)
-            if powershell.exe -NoProfile -Command \
-                    "Get-Command winget -ErrorAction SilentlyContinue" \
-                    >/dev/null 2>&1; then
-                echo "    Using winget..."
-                powershell.exe -NoProfile -Command \
-                    "winget install GoLang.Go --silent \
-                     --accept-source-agreements --accept-package-agreements" \
-                && return 0 || true
-            fi
-            # Chocolatey
-            if command -v choco >/dev/null 2>&1; then
-                echo "    Using Chocolatey..."
-                choco install golang -y && return 0 || true
-            fi
-            ;;
 
         macos)
             if command -v brew >/dev/null 2>&1; then
@@ -103,9 +86,15 @@ install_go() {
                 sudo pacman -S --noconfirm go && return 0 || true
             fi
             ;;
+
+        *)
+            echo "  Unsupported OS. Windows users should use scripts/run.ps1 instead."
+            exit 1
+            ;;
+
     esac
 
-    # Re-check after install attempt (PATH might have been extended above)
+    # Re-check after install attempt
     if go_installed; then return 0; fi
 
     echo ""
@@ -125,8 +114,7 @@ if go_installed; then
 else
     install_go
 
-    # Re-export PATH once more after a successful install, then re-check.
-    export PATH="$PATH:/usr/local/go/bin:/c/Program Files/Go/bin"
+    export PATH="$PATH:/usr/local/go/bin"
 
     if go_installed; then
         ver=$(go version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)
